@@ -5,5 +5,9 @@ data class AppState(
     val lastSummary: String = "",
     val lastDiffText: String = "",
     val sessions: List<String> = emptyList(),
-    val apiKeyStatus: String = "API key: not set"
+    val apiKeyStatus: String = "API key: not set",
+
+    // Data for live stats
+    val liveStatsText: String = "Live stats not started.",
+    val liveAiInsight: String = ""
 )
