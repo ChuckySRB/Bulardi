@@ -1,8 +1,19 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
-<extensions defaultExtensionNs="com.intellij">
-<toolWindow
-        id="SessionBuddy"
-        factoryClass="com.github.chuckysrb.bulardi.toolwindow.SessionBuddyToolWindowFactory"
-        anchor="right"/>
-</extensions>
+<idea-plugin>
+    <id>com.github.chuckysrb.bulardi</id>
+    <name>Bulardi</name>
+    <vendor>chuckysrb</vendor>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <resource-bundle>messages.MyBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow
+                id="SessionBuddy"
+                factoryClass="com.github.chuckysrb.bulardi.toolwindow.SessionBuddyToolWindowFactory"
+                anchor="right"/>
+    </extensions>
+</idea-plugin>
+
 
