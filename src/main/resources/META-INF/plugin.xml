@@ -4,6 +4,11 @@
     <name>Kodi</name>
     <vendor>chuckysrb</vendor>
 
+    <description><![CDATA[
+      Your friendly coding companion Kodi!<br>
+      Helps you keep track of your context and reduces cognitive load.
+    ]]></description>
+
     <depends>com.intellij.modules.platform</depends>
 
     <resource-bundle>messages.MyBundle</resource-bundle>
@@ -12,12 +17,10 @@
         <toolWindow
                 id="Kodi"
                 factoryClass="com.github.chuckysrb.kodi.toolwindow.KodiToolWindowFactory"
-                anchor="left"/>
-    </extensions>
+                anchor="left"
+                icon="/icons/LogoBigger.png"/> </extensions>
 
     <projectActivity
             implementation="com.github.chuckysrb.kodi.startup.LastSessionCollectorsProjectActivity" />
 
 </idea-plugin>
-
-
