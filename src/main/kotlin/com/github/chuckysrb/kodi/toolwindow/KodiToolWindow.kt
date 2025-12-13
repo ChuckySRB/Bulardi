@@ -3,6 +3,7 @@ package com.github.chuckysrb.kodi.toolwindow
 import com.intellij.openapi.project.Project
 import com.github.chuckysrb.kodi.services.llm.OpenAiService
 import com.github.chuckysrb.kodi.services.settings.ApiKeyStore
+import com.github.chuckysrb.kodi.toolwindow.tabs.LiveStatsTab
 import com.github.chuckysrb.kodi.toolwindow.store.Store
 import com.github.chuckysrb.kodi.toolwindow.tabs.*
 import java.awt.BorderLayout
@@ -22,7 +23,8 @@ class KodiToolWindow(
         tabs.addTab("Diff", DiffTab(store).component)
 //        tabs.addTab("Timeline", TimelineTab(store).component)
         tabs.addTab("Settings", SettingsTab(store, apiKeyStore, openAi).component)
-        tabs.addTab("Dashboard", DashboardTab(store, openAi).component)
+        tabs.addTab("Dashboard", DashboardTab(store).component)
+        tabs.addTab("Live Stats", LiveStatsTab(project, store).component)
         add(tabs, BorderLayout.CENTER)
     }
 }
