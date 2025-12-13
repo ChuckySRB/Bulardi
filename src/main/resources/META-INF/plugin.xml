@@ -14,6 +14,11 @@
                 factoryClass="com.github.chuckysrb.bulardi.toolwindow.SessionBuddyToolWindowFactory"
                 anchor="left"/>
     </extensions>
+
+    <projectActivity
+            implementation="com.github.chuckysrb.bulardi.startup.LastSessionCollectorsProjectActivity" />
+
+
     <actions>
         <action id="SessionBuddy.TestAction"
                 class="com.github.chuckysrb.bulardi.actions.TestAction"
