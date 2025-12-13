@@ -18,11 +18,11 @@ class KodiToolWindow(
 ) {
     val component: JComponent = JPanel(BorderLayout()).apply {
         val tabs = JTabbedPane()
-        tabs.addTab("Summary", SummaryTab(project, store, openAi).component)
+//        tabs.addTab("Summary", SummaryTab(project, store, openAi).component)
         tabs.addTab("Diff", DiffTab(store).component)
-        tabs.addTab("Timeline", TimelineTab(store).component)
+//        tabs.addTab("Timeline", TimelineTab(store).component)
         tabs.addTab("Settings", SettingsTab(store, apiKeyStore, openAi).component)
-        tabs.addTab("Dashboard", DashboardTab(store).component)
+        tabs.addTab("Dashboard", DashboardTab(store, openAi).component)
         add(tabs, BorderLayout.CENTER)
     }
 }

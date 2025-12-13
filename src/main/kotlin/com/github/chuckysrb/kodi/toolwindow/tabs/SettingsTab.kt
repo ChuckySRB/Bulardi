@@ -64,6 +64,6 @@ class SettingsTab(
     }
 
     init {
-        store.subscribe { s -> status.text = s.apiKeyStatus }
+//        store.subscribe { s -> status.text = s.apiKeyStatus }
     }
 }

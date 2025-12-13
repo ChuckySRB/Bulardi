@@ -18,9 +18,9 @@
                 id="Kodi"
                 factoryClass="com.github.chuckysrb.kodi.toolwindow.KodiToolWindowFactory"
                 anchor="left"
-                icon="/icons/LogoBigger.png"/> </extensions>
-
-    <projectActivity
-            implementation="com.github.chuckysrb.kodi.startup.LastSessionCollectorsProjectActivity" />
+                icon="/icons/LogoBigger.png"/>
+        <projectActivity
+                implementation="com.github.chuckysrb.kodi.startup.LastSessionCollectorsProjectActivity" />
+    </extensions>
 
 </idea-plugin>
