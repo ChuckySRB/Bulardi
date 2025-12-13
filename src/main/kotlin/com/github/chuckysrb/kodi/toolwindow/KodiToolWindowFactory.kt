@@ -12,14 +12,14 @@ class KodiToolWindowFactory : ToolWindowFactory {
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
         val store = InMemoryStore()
         val apiKeyStore = ApiKeyStore()
-        val openAi = OpenAiService(apiKeyStore)
+        val openAi = OpenAiService()
 
         val ui = KodiToolWindow(project, store, apiKeyStore, openAi)
         val content = ContentFactory.getInstance().createContent(ui.component, null, false)
         toolWindow.contentManager.addContent(content)
 
         // Update initial API key status
-        store.set { it.copy(apiKeyStatus = if (openAi.hasKey()) "API key: set ✅" else "API key: not set") }
+        //store.set { it.copy(apiKeyStatus = if (openAi.hasKey()) "API key: set ✅" else "API key: not set") }
     }
 
     override fun shouldBeAvailable(project: Project) = true

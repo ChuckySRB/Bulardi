@@ -34,16 +34,14 @@ class SummaryTab(
                 summaryArea.text = "Calling OpenAI..."
 
                 Thread {
-                    val resp = openAi.chat(
-                        LlmRequest(
-                            model = "gpt-4.1-mini",
-                            userMessage = "In 2 bullets, describe what this plugin might do: session summary from code diffs."
+                    val resp = openAi.generateText(
+                        "In 2 bullets, describe what this plugin might do: session summary from code diffs."
                         )
-                    )
+
 
                     SwingUtilities.invokeLater {
-                        store.set { it.copy(status = "Ready", lastSummary = resp.text) }
-                        summaryArea.text = resp.text
+                        store.set { it.copy(status = "Ready", lastSummary = resp) }
+                        summaryArea.text = resp
                     }
                 }.start()
             }
