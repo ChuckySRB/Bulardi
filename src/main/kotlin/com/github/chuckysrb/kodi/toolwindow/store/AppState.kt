@@ -8,6 +8,7 @@ data class FileHeatEntry(
 
 data class AppState(
     // Current file being viewed
+    val status: String = "",
     val currentFile: String = "",
     val cursorLine: Int = 0,
 
