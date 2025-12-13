@@ -38,7 +38,7 @@ class SummaryTab(
         val topPanel = JPanel(FlowLayout(FlowLayout.LEFT)).apply {
             add(pathField)
 
-            val loadBtn = JButton("Load first 5 lines").apply {
+            val loadBtn = JButton("Load first 15 lines").apply {
                 addActionListener {
                     val path = pathField.text.trim()
                     if (path.isEmpty()) {
@@ -52,7 +52,7 @@ class SummaryTab(
                         try {
                             val fileCode = fileScrapper.extract(path)
                             val preview = fileCode.lines
-                                .take(5)
+                                .take(15)
                                 .joinToString("\n") {
                                     "[${it.index}] ${it.text}"
                                 }
