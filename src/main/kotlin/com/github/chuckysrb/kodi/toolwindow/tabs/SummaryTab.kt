@@ -1,6 +1,7 @@
 package com.github.chuckysrb.kodi.toolwindow.tabs
 
 import com.github.chuckysrb.kodi.services.FileScrapper
+import com.github.chuckysrb.kodi.services.SessionSummarization
 import com.intellij.openapi.project.Project
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
@@ -14,6 +15,7 @@ import javax.swing.JPanel
 import javax.swing.SwingUtilities
 import com.intellij.ui.components.JBTextField
 import java.awt.FlowLayout
+import com.github.chuckysrb.kodi.model.SessionChangeNode
 class SummaryTab(
     private val project: Project,
     private val store: Store,
@@ -21,6 +23,7 @@ class SummaryTab(
 ) {
     // ✅ Class field, always in scope
     private val fileScrapper: FileScrapper = FileScrapper()
+    private val sessionSummarization = SessionSummarization(fileScrapper = fileScrapper, openAi = openAi)
 
     private val summaryArea = JBTextArea().apply {
         isEditable = false
@@ -78,26 +81,43 @@ class SummaryTab(
         add(JBScrollPane(summaryArea), BorderLayout.CENTER)
 
         /* ---------- EXISTING  BUTTON ---------- */
-        val testBtn = JButton("Give Summary(Currently hardcoded prompt)").apply {
+        val summarizeBtn = JButton("Summarize session").apply {
             addActionListener {
-                store.set { it.copy(status = "Calling OpenAI...", lastSummary = "") }
-                summaryArea.text = "Calling OpenAI..."
+                summaryArea.text = "Summarizing session..."
+
+                val fallbackPath =
+                    pathField.text.trim().ifEmpty {
+                        "C:\\Luka\\HackatonJetBrain2025\\bulardi\\src\\main\\kotlin\\com\\github\\chuckysrb\\kodi\\toolwindow\\tabs\\SummaryTab.kt"
+                    }
+
+                // Dummy data: newest -> oldest
+                val dummyChanges = listOf(
+                    SessionChangeNode(
+                        fileUrl = fallbackPath,
+                        linesChanged = intArrayOf(10, 11, 12)
+                    ),
+                    SessionChangeNode(
+                        fileUrl = fallbackPath,
+                        linesChanged = intArrayOf(20, 21)
+                    )
+                )
 
                 Thread {
-                    val resp = openAi.generateText(
-                        "In 2 bullets, describe what this plugin might do: session summary from code diffs."
-                        )
-
-
-                    SwingUtilities.invokeLater {
-                        store.set { it.copy(status = "Ready", lastSummary = resp) }
-                        summaryArea.text = resp
+                    try {
+                        val summary = sessionSummarization.summarize(dummyChanges)
+                        SwingUtilities.invokeLater {
+                            summaryArea.text = summary
+                        }
+                    } catch (e: Exception) {
+                        SwingUtilities.invokeLater {
+                            summaryArea.text = "Error: ${e.message}"
+                        }
                     }
                 }.start()
             }
         }
+        add(summarizeBtn, BorderLayout.SOUTH)
 
-        add(testBtn, BorderLayout.SOUTH)
     }
 
     init {
