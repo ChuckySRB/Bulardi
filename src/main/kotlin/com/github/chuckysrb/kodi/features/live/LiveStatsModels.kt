@@ -11,6 +11,7 @@ data class LiveSessionStats(
     val fileSwitches: Int,
     val filesTouched: Set<String>,
     val fileEditCounts: Map<String, Int>,
+    val fileEditedLines: Map<String, Int>,
     val lastFilePath: String?,
 
     val edits: Int,

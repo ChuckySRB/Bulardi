@@ -13,12 +13,13 @@ import java.awt.FlowLayout
 import javax.swing.*
 import javax.swing.border.CompoundBorder
 import javax.swing.border.EmptyBorder
-import com.intellij.openapi.application.ApplicationManager
+import com.github.chuckysrb.kodi.toolwindow.store.FileHeatEntry
+import com.intellij.util.ui.UIUtil
+import java.awt.*
 
 class LiveStatsTab(
     project: Project,
-    private val store: Store,
-    private val openAi: OpenAiService
+    private val store: Store
 ) {
     private val controller = LiveStatsController(project, store)
 
@@ -35,14 +36,13 @@ class LiveStatsTab(
     private val lblFiles = JLabel("—")
     private val lblTopFile = JLabel("—")
     private val lblLastFile = JLabel("—")
-
-    private val detailsArea = JBTextArea().apply {
-        isEditable = false
-        lineWrap = false
-        border = JBUI.Borders.empty(8)
-        text = "Live stats not started."
-        font = JBUI.Fonts.create("JetBrains Mono", 12)
+    private val heatModel = DefaultListModel<FileHeatEntry>()
+    private val heatList = JList(heatModel).apply {
+        visibleRowCount = 6
+        cellRenderer = HeatmapRenderer()
     }
+    val heatmapCard = card("File heatmap", JBScrollPane(heatList))
+
 
     private val aiArea = JBTextArea().apply {
         isEditable = false
@@ -59,37 +59,6 @@ class LiveStatsTab(
         val buttons = JPanel(FlowLayout(FlowLayout.LEFT)).apply {
             add(JButton("Start").apply { addActionListener { controller.start() } })
             add(JButton("Stop").apply { addActionListener { controller.stop() } })
-            add(JButton("AI Insight").apply {
-                addActionListener {
-                    val snap = controller.currentSnapshot()
-                    if (snap == null) {
-                        aiArea.text = "Start Live Stats first."
-                        return@addActionListener
-                    }
-                    aiArea.text = "Calling OpenAI…"
-                    store.set { it.copy(status = "Calling OpenAI…", liveAiInsight = "") }
-
-                    Thread {
-                        val prompt = buildString {
-                            appendLine("You are a coding session coach. Interpret these stats in a helpful, non-judgmental way.")
-                            appendLine("Return:")
-                            appendLine("- Session type (one phrase)")
-                            appendLine("- 3 bullets of insights")
-                            appendLine("- 2 suggested next steps")
-                            appendLine()
-                            appendLine("STATS:")
-                            appendLine(store.get().liveStatsText)
-                        }
-
-                        val resp = openAi.chat(LlmRequest(model = "gpt-4.1-mini", userMessage = prompt))
-
-                        SwingUtilities.invokeLater {
-                            store.set { it.copy(status = "Ready", liveAiInsight = resp.text) }
-                            aiArea.text = resp.text
-                        }
-                    }.start()
-                }
-            })
         }
         add(buttons, BorderLayout.NORTH)
 
@@ -109,38 +78,42 @@ class LiveStatsTab(
                 "Edits" to lblEdits,
                 "Chars" to lblChars,
                 "Lines" to lblLines,
-                "Files" to lblFiles,
-                "Top file" to lblTopFile,
-                "Last file" to lblLastFile
             )))
+            add(Box.createVerticalStrut(8))
+            add(heatmapCard)
         }
-
-        val details = card("Details", JBScrollPane(detailsArea))
-        val ai = card("AI Interpretation", JBScrollPane(aiArea))
 
         val center = JPanel(BorderLayout()).apply {
             add(cards, BorderLayout.NORTH)
-            add(details, BorderLayout.CENTER)
-            add(ai, BorderLayout.SOUTH)
         }
 
         add(center, BorderLayout.CENTER)
     }
 
+
+
     init {
         store.subscribe { s ->
-            ApplicationManager.getApplication().invokeLater {
-                if (!detailsArea.isDisplayable) return@invokeLater
+            SwingUtilities.invokeLater {
+                lblStarted.text = s.liveStarted
+                lblActive.text = s.liveActive
+                lblIdle.text = s.liveIdle
 
-                if (detailsArea.text != s.liveStatsText) {
-                    detailsArea.text = s.liveStatsText
-                }
+                lblFocus.text = "${s.liveFocusPct}%"
+                focusBar.value = s.liveFocusPct
+                focusBar.string = "${s.liveFocusPct}%"
 
-                if (s.liveAiInsight.isNotBlank() && aiArea.text != s.liveAiInsight) {
+                lblEdits.text = s.liveEdits.toString()
+                lblChars.text = "+${s.liveCharsInserted} / -${s.liveCharsDeleted}"
+                lblLines.text = "+${s.liveLinesAdded} / -${s.liveLinesRemoved}"
+
+                // Heatmap refresh
+                heatModel.removeAllElements()
+                s.liveHeatmap.forEach { heatModel.addElement(it) }
+
+                if (s.liveAiInsight.isNotBlank()) {
                     aiArea.text = s.liveAiInsight
                 }
-
-                updateCardsFromText(s.liveStatsText)
             }
         }
     }
@@ -198,5 +171,51 @@ class LiveStatsTab(
 
         lblTopFile.text = find("Top file:") ?: "—"
         lblLastFile.text = find("Last file:") ?: "—"
+    }
+
+    private inner class HeatmapRenderer : ListCellRenderer<FileHeatEntry> {
+        override fun getListCellRendererComponent(
+            list: JList<out FileHeatEntry>,
+            value: FileHeatEntry,
+            index: Int,
+            isSelected: Boolean,
+            cellHasFocus: Boolean
+        ): Component {
+            val total = (0 until heatModel.size()).sumOf { heatModel.get(it).editedLines }.coerceAtLeast(1)
+            val ratio = value.editedLines.toDouble() / total.toDouble()
+
+            val panel = object : JPanel(BorderLayout()) {
+                override fun paintComponent(g: Graphics) {
+                    super.paintComponent(g)
+                    val g2 = g.create() as Graphics2D
+                    try {
+                        val w = (width * ratio).toInt().coerceIn(0, width)
+
+                        val fill = if (isSelected)
+                            UIUtil.getListSelectionBackground(true)
+                        else
+                            UIUtil.getListSelectionBackground(false) // good accent-ish color even when not selected
+
+                        g2.composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, if (isSelected) 0.35f else 0.22f)
+                        g2.color = fill
+                        g2.fillRect(0, 0, w, height)
+                    } finally {
+                        g2.dispose()
+                    }
+                }
+            }
+
+            panel.border = JBUI.Borders.empty(6, 8)
+            panel.isOpaque = true
+            panel.background = if (isSelected) UIUtil.getListSelectionBackground(true) else UIUtil.getListBackground()
+            panel.accessibleContext.accessibleName = "File heatmap row"
+            panel.accessibleContext.accessibleDescription = "Shows contribution bar for ${value.fileName}"
+
+
+            val left = JLabel(value.fileName)
+
+            panel.add(left, BorderLayout.WEST)
+            return panel
+        }
     }
 }

@@ -3,11 +3,12 @@ package com.github.chuckysrb.kodi.features.live
 import com.github.chuckysrb.kodi.toolwindow.store.Store
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
+import java.time.Instant
+import com.intellij.util.Alarm
+import com.github.chuckysrb.kodi.toolwindow.store.FileHeatEntry
 import java.io.File
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.Instant
-import com.intellij.util.Alarm
 
 
 class LiveStatsController(
@@ -32,9 +33,49 @@ class LiveStatsController(
         alarm.addRequest({
             val c = collector ?: return@addRequest
             val snap = c.snapshot(Instant.now())
-            store.set { s ->
-                s.copy(liveStatsText = format(snap))
+
+            val zone = ZoneId.systemDefault()
+            val dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+            fun fmtTime(sec: Long): String {
+                val h = sec / 3600
+                val m = (sec % 3600) / 60
+                val ss = sec % 60
+                return if (h > 0) "%d:%02d:%02d".format(h, m, ss) else "%02d:%02d".format(m, ss)
             }
+
+            val focusDen = (snap.activeSeconds + snap.idleSeconds).coerceAtLeast(1)
+            val focusPct = (100.0 * snap.activeSeconds / focusDen).toInt()
+
+            // Build heatmap: only edited files (editedLines > 0), sorted desc
+            val heat = snap.fileEditedLines
+                .filterValues { it > 0 }
+                .entries
+                .sortedByDescending { it.value }
+                .map { (path, lines) ->
+                    FileHeatEntry(fileName = File(path).name, editedLines = lines)
+                }
+
+            store.set { s ->
+                s.copy(
+                    liveStarted = dtf.format(snap.startedAt.atZone(zone)),
+                    liveActive = fmtTime(snap.activeSeconds),
+                    liveIdle = fmtTime(snap.idleSeconds),
+                    liveFocusPct = focusPct,
+
+                    liveEdits = snap.edits,
+                    liveUndo = snap.undoCount,
+                    liveRedo = snap.redoCount,
+
+                    liveCharsInserted = snap.charsInserted,
+                    liveCharsDeleted = snap.charsDeleted,
+                    liveLinesAdded = snap.linesAdded,
+                    liveLinesRemoved = snap.linesRemoved,
+
+                    liveHeatmap = heat
+                )
+            }
+
             scheduleTick()
         }, 1500) // ⏱ update every 1.5s (lighter on UI)
     }

@@ -45,6 +45,9 @@ class LiveStatsCollector(
 
     private val filesTouched = ConcurrentHashMap.newKeySet<String>()
     private val fileEditCounts = ConcurrentHashMap<String, AtomicInteger>()
+    private val fileEditedLines = ConcurrentHashMap<String, AtomicInteger>()
+
+
 
     private val messageBusConnection = project.messageBus.connect(this)
 
@@ -68,6 +71,18 @@ class LiveStatsCollector(
             val removed = countNewlines(event.oldFragment.toString())
             if (added > 0) linesAdded.addAndGet(added)
             if (removed > 0) linesRemoved.addAndGet(removed)
+
+            val deltaChars = event.newLength - event.oldLength
+            val editedLinesNow = when {
+                (added + removed) > 0 -> (added + removed)
+                deltaChars != 0 -> 1
+                else -> 0
+            }
+
+            if (editedLinesNow > 0) {
+                val path = vf.path
+                fileEditedLines.computeIfAbsent(path) { AtomicInteger(0) }.addAndGet(editedLinesNow)
+            }
         }
 
     }
@@ -116,6 +131,7 @@ class LiveStatsCollector(
         accumulateUntil(now)
 
         val fileEdits = fileEditCounts.mapValues { it.value.get() }
+        val fileLines = fileEditedLines.mapValues { it.value.get() }
 
         return LiveSessionStats(
             startedAt = startedAt,
@@ -125,6 +141,7 @@ class LiveStatsCollector(
             fileSwitches = fileSwitches.get(),
             filesTouched = filesTouched.toSet(),
             fileEditCounts = fileEdits,
+            fileEditedLines = fileLines,
             lastFilePath = lastFile?.path,
             edits = edits.get(),
             charsInserted = charsInserted.get(),
