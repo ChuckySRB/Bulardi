@@ -1,4 +1,4 @@
-package com.github.chuckysrb.bulardi.toolwindow.store
+package com.github.chuckysrb.kodi.toolwindow.store
 
 import java.util.concurrent.CopyOnWriteArrayList
 

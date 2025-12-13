@@ -1,6 +1,6 @@
-package com.github.chuckysrb.bulardi.startup
+package com.github.chuckysrb.kodi.startup
 
-import com.github.chuckysrb.bulardi.services.LastSessionStateService
+import com.github.chuckysrb.kodi.services.LastSessionStateService
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.event.CaretEvent

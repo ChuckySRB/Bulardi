@@ -1,7 +1,7 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
-    <id>com.github.chuckysrb.bulardi</id>
-    <name>Bulardi</name>
+    <id>com.github.chuckysrb.kodi</id>
+    <name>Kodi</name>
     <vendor>chuckysrb</vendor>
 
     <depends>com.intellij.modules.platform</depends>
@@ -10,23 +10,14 @@
 
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow
-                id="SessionBuddy"
-                factoryClass="com.github.chuckysrb.bulardi.toolwindow.SessionBuddyToolWindowFactory"
+                id="Kodi"
+                factoryClass="com.github.chuckysrb.kodi.toolwindow.KodiToolWindowFactory"
                 anchor="left"/>
     </extensions>
 
     <projectActivity
-            implementation="com.github.chuckysrb.bulardi.startup.LastSessionCollectorsProjectActivity" />
+            implementation="com.github.chuckysrb.kodi.startup.LastSessionCollectorsProjectActivity" />
 
-
-    <actions>
-        <action id="SessionBuddy.TestAction"
-                class="com.github.chuckysrb.bulardi.actions.TestAction"
-                text="SessionBuddy: Test Action"
-                description="Quick test action">
-            <add-to-group group-id="ToolsMenu" anchor="last"/>
-        </action>
-    </actions>
 </idea-plugin>
 
 

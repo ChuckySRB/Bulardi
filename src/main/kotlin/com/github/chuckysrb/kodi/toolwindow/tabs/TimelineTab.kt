@@ -1,8 +1,8 @@
-package com.github.chuckysrb.bulardi.toolwindow.tabs
+package com.github.chuckysrb.kodi.toolwindow.tabs
 
 import com.intellij.ui.components.JBList
 import com.intellij.ui.components.JBScrollPane
-import com.github.chuckysrb.bulardi.toolwindow.store.Store
+import com.github.chuckysrb.kodi.toolwindow.store.Store
 import java.awt.BorderLayout
 import javax.swing.DefaultListModel
 import javax.swing.JComponent

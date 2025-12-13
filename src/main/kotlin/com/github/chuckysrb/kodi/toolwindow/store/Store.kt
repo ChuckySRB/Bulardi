@@ -1,4 +1,4 @@
-package com.github.chuckysrb.bulardi.toolwindow.store
+package com.github.chuckysrb.kodi.toolwindow.store
 
 fun interface StateListener {
     fun onState(state: AppState)

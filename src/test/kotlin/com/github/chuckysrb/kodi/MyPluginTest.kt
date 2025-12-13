@@ -1,4 +1,4 @@
-package com.github.chuckysrb.bulardi
+package com.github.chuckysrb.kodi
 
 import com.intellij.ide.highlighter.XmlFileType
 import com.intellij.openapi.components.service

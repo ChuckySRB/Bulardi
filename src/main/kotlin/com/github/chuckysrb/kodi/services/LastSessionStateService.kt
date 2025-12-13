@@ -1,4 +1,4 @@
-package com.github.chuckysrb.bulardi.services
+package com.github.chuckysrb.kodi.services
 
 import com.intellij.openapi.components.*
 import kotlinx.serialization.Serializable

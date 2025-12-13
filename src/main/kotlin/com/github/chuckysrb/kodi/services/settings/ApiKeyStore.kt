@@ -1,4 +1,4 @@
-package com.github.chuckysrb.bulardi.services.settings
+package com.github.chuckysrb.kodi.services.settings
 
 import com.intellij.credentialStore.CredentialAttributes
 import com.intellij.ide.passwordSafe.PasswordSafe

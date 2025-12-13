@@ -1,16 +1,16 @@
-package com.github.chuckysrb.bulardi.toolwindow
+package com.github.chuckysrb.kodi.toolwindow
 
 import com.intellij.openapi.project.Project
-import com.github.chuckysrb.bulardi.services.llm.OpenAiService
-import com.github.chuckysrb.bulardi.services.settings.ApiKeyStore
-import com.github.chuckysrb.bulardi.toolwindow.store.Store
-import com.github.chuckysrb.bulardi.toolwindow.tabs.*
+import com.github.chuckysrb.kodi.services.llm.OpenAiService
+import com.github.chuckysrb.kodi.services.settings.ApiKeyStore
+import com.github.chuckysrb.kodi.toolwindow.store.Store
+import com.github.chuckysrb.kodi.toolwindow.tabs.*
 import java.awt.BorderLayout
 import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.JTabbedPane
 
-class SessionBuddyToolWindow(
+class KodiToolWindow(
     project: Project,
     store: Store,
     apiKeyStore: ApiKeyStore,

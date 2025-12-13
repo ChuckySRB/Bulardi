@@ -1,11 +1,11 @@
-package com.github.chuckysrb.bulardi.toolwindow.tabs
+package com.github.chuckysrb.kodi.toolwindow.tabs
 
 import com.intellij.openapi.project.Project
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
-import com.github.chuckysrb.bulardi.services.llm.LlmRequest
-import com.github.chuckysrb.bulardi.services.llm.OpenAiService
-import com.github.chuckysrb.bulardi.toolwindow.store.Store
+import com.github.chuckysrb.kodi.services.llm.LlmRequest
+import com.github.chuckysrb.kodi.services.llm.OpenAiService
+import com.github.chuckysrb.kodi.toolwindow.store.Store
 import java.awt.BorderLayout
 import javax.swing.JButton
 import javax.swing.JComponent

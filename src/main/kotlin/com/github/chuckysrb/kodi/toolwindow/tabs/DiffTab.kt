@@ -1,8 +1,8 @@
-package com.github.chuckysrb.bulardi.toolwindow.tabs
+package com.github.chuckysrb.kodi.toolwindow.tabs
 
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
-import com.github.chuckysrb.bulardi.toolwindow.store.Store
+import com.github.chuckysrb.kodi.toolwindow.store.Store
 import java.awt.BorderLayout
 import javax.swing.JComponent
 import javax.swing.JPanel

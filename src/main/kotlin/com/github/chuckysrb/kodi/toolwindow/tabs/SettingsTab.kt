@@ -1,9 +1,9 @@
-package com.github.chuckysrb.bulardi.toolwindow.tabs
+package com.github.chuckysrb.kodi.toolwindow.tabs
 
 import com.intellij.ui.components.JBTextField
-import com.github.chuckysrb.bulardi.services.llm.OpenAiService
-import com.github.chuckysrb.bulardi.services.settings.ApiKeyStore
-import com.github.chuckysrb.bulardi.toolwindow.store.Store
+import com.github.chuckysrb.kodi.services.llm.OpenAiService
+import com.github.chuckysrb.kodi.services.settings.ApiKeyStore
+import com.github.chuckysrb.kodi.toolwindow.store.Store
 import java.awt.BorderLayout
 import javax.swing.*
 

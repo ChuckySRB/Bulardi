@@ -1,7 +1,7 @@
-package com.github.chuckysrb.bulardi.services.llm
+package com.github.chuckysrb.kodi.services.llm
 
 
-import com.github.chuckysrb.bulardi.services.settings.ApiKeyStore
+import com.github.chuckysrb.kodi.services.settings.ApiKeyStore
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
