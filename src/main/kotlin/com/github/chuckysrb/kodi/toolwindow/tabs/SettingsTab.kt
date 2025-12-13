@@ -15,6 +15,7 @@ class SettingsTab(
 ) {
     private val status = JLabel("API key: not set")
     private val field = JBTextField().apply { toolTipText = "Paste OpenAI API key here (stored locally)" }
+    private val testPromptLabel = JLabel("Enter Test Prompt:")
     private val testPrompt = JBTextField().apply {
         toolTipText = "Enter a test prompt"
     }
@@ -30,6 +31,7 @@ class SettingsTab(
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
             add(status)
             add(field)
+            add(testPromptLabel)
             add(testPrompt)
         }
         add(top, BorderLayout.NORTH)

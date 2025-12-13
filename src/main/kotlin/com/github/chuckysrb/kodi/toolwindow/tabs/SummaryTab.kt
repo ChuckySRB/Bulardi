@@ -28,7 +28,7 @@ class SummaryTab(
     val component: JComponent = JPanel(BorderLayout()).apply {
         add(JBScrollPane(summaryArea), BorderLayout.CENTER)
 
-        val testBtn = JButton("Test OpenAI").apply {
+        val testBtn = JButton("Give Summary(Currently hardcoded prompt)").apply {
             addActionListener {
                 store.set { it.copy(status = "Calling OpenAI...", lastSummary = "") }
                 summaryArea.text = "Calling OpenAI..."
