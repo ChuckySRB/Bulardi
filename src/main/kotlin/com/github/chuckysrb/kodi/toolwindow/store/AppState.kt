@@ -1,14 +1,25 @@
 package com.github.chuckysrb.kodi.toolwindow.store
 
+import com.github.chuckysrb.kodi.services.SessionEvent
 data class FileHeatEntry(
     val fileName: String,
     val editedLines: Int
 )
 
 data class AppState(
-    val status: String = "Ready",
-    val lastSummary: String = "",
+    // Current file being viewed
+    val currentFile: String = "",
+    val cursorLine: Int = 0,
+
+    // List of all open files (Context)
+    val openFiles: List<String> = emptyList(),
+
+    // Legacy: Text changes for AI (kept for backward compatibility)
     val lastDiffText: String = "",
+
+    // Chronological list of all session events
+    val sessionHistory: List<SessionEvent> = emptyList(),
+
     val sessions: List<String> = emptyList(),
     val apiKeyStatus: String = "API key: not set",
 

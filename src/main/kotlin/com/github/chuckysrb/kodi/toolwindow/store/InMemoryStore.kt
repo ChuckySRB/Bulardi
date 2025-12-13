@@ -1,7 +1,9 @@
 package com.github.chuckysrb.kodi.toolwindow.store
 
+import com.intellij.openapi.components.Service
 import java.util.concurrent.CopyOnWriteArrayList
 
+@Service(Service.Level.PROJECT)
 class InMemoryStore(initial: AppState = AppState()) : Store {
     @Volatile private var state: AppState = initial
     private val listeners = CopyOnWriteArrayList<StateListener>()
