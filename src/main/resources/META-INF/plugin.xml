@@ -12,8 +12,16 @@
         <toolWindow
                 id="SessionBuddy"
                 factoryClass="com.github.chuckysrb.bulardi.toolwindow.SessionBuddyToolWindowFactory"
-                anchor="right"/>
+                anchor="left"/>
     </extensions>
+    <actions>
+        <action id="SessionBuddy.TestAction"
+                class="com.github.chuckysrb.bulardi.actions.TestAction"
+                text="SessionBuddy: Test Action"
+                description="Quick test action">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
 
 
