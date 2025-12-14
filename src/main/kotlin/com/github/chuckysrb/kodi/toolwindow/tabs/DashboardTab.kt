@@ -19,24 +19,24 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
     
     private val LOG = Logger.getInstance(DashboardTab::class.java)
 
-    // --- 1. УЧИТАВАЊЕ СЛИКА ---
+    // --- 1. LOAD IMAGES ---
     private val iconWaveRaw = IconLoader.getIcon("/images/Kodi_wave.png", javaClass)
     private val iconSleepRaw = IconLoader.getIcon("/images/Kodi_sleeping.png", javaClass)
     private val iconGlassesRaw = IconLoader.getIcon("/images/Kodi_glasses.png", javaClass)
 
-    // Скалирање на 80x80 px
+    // Scale to 80x80 px
     private val iconWave = safeScaleIcon(iconWaveRaw, 80)
     private val iconSleep = safeScaleIcon(iconSleepRaw, 80)
     private val iconGlasses = safeScaleIcon(iconGlassesRaw, 80)
 
-    // --- 2. UI КОМПОНЕНТЕ ---
+    // --- 2. UI COMPONENTS ---
     private val mascotLabel = JLabel(iconWave).apply {
         toolTipText = "Click to wake up!"
         cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
         addMouseListener(object : MouseAdapter() {
             override fun mouseClicked(e: MouseEvent?) {
                 setMascotMood(KodiMood.GLASSES)
-                animateText("Хеј! Спреман сам. 🐨💻\nДај ми секунд да погледам код...")
+                animateText("Hey! I'm ready. 🐨💻\nGive me a second to look at the code...")
             }
         })
     }
@@ -68,7 +68,7 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
         background = JBColor.namedColor("EditorPane.background", JBColor.WHITE)
         lineWrap = true
         wrapStyleWord = true
-        text = "Click 'Prikaži Istoriju' to see session history...\n\nEvents will appear here as you edit files."
+        text = "Click 'Show History' to see session history...\n\nEvents will appear here as you edit files."
     }
 
     private val historyScrollPane = JScrollPane(historyTextArea).apply {
@@ -76,7 +76,7 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
         minimumSize = Dimension(300, 150)
     }
 
-    // --- 3. АНИМАЦИЈА ---
+    // --- 3. ANIMATION ---
     private var typeTimer: Timer? = null
 
     fun animateText(fullText: String) {
@@ -94,18 +94,18 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
         typeTimer?.start()
     }
 
-    val captureButton = JButton("Analiziraj rad").apply {
+    val captureButton = JButton("Analyze Work").apply {
         addActionListener {
             val project = com.intellij.openapi.project.ProjectManager.getInstance().openProjects.firstOrNull()
             project?.let { proj ->
                 val anchorService = proj.getService(com.github.chuckysrb.kodi.features.anchor.AnchorService::class.java)
                 anchorService.captureState()
-                animateText("Skeniram tvoje izmene... 🕵️‍♂️")
+                animateText("Scanning your changes... 🕵️‍♂️")
             }
         }
     }
 
-    val showHistoryButton = JButton("📊 Prikaži Istoriju").apply {
+    val showHistoryButton = JButton("📊 Show History").apply {
         addActionListener {
             val project = com.intellij.openapi.project.ProjectManager.getInstance().openProjects.firstOrNull()
             project?.let { proj ->
@@ -127,7 +127,8 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
                 """.trimIndent()
                 
                 val formatted = com.github.chuckysrb.kodi.services.SessionHistoryFormatter.formatHistoryForAI(state.sessionHistory)
-                val fullText = debugInfo + formatted
+                val cleanFormatted = sanitizeContent(formatted)
+                val fullText = debugInfo + cleanFormatted
                 historyTextArea.text = fullText
                 
                 // Also log to console
@@ -136,18 +137,18 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
         }
     }
 
-    val summarizeButton = JButton("✨ AI Sumarizuj").apply {
+    val summarizeButton = JButton("✨ AI Summarize").apply {
         addActionListener {
-            animateText("Analiziram tvoj rad... 🤖")
+            animateText("Analyzing your work... 🤖")
             
             val state = store.get()
             if (state.sessionHistory.isEmpty()) {
-                animateText("Nema snimljenih aktivnosti! Počni sa radom... 👀")
+                animateText("No recorded activities! Start working... 👀")
                 return@addActionListener
             }
             
             if (openAiService == null) {
-                animateText("⚠️ OpenAI nije konfigurisan.\nProverite API ključ u Settings!")
+                animateText("⚠️ OpenAI is not configured.\nCheck API key in Settings!")
                 return@addActionListener
             }
             
@@ -166,14 +167,15 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
                         
                         SwingUtilities.invokeLater {
                             setMascotMood(KodiMood.GLASSES)
-                            animateText(summary)
-                            historyTextArea.text = "=== AI SUMMARY ===\n\n$summary"
-                            LOG.info("OpenAI Summary: $summary")
+                            val cleanSummary = sanitizeContent(summary)
+                            animateText(cleanSummary)
+                            historyTextArea.text = "=== AI SUMMARY ===\n\n$cleanSummary"
+                            LOG.info("OpenAI Summary: $cleanSummary")
                         }
                     } catch (e: Exception) {
                         SwingUtilities.invokeLater {
                             setMascotMood(KodiMood.SLEEP)
-                            animateText("❌ Greška pri analizi:\n${e.message}")
+                            animateText("❌ Analysis error:\n${e.message}")
                             LOG.error("OpenAI Error", e)
                         }
                     }
@@ -223,11 +225,21 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
     }
 
     init {
-        animateText("Zdravo! Ja sam Kodi.\nTu sam da pamtim gde smo stali.")
+        animateText("Hello! I'm Kodi.\nI'm here to remember where we left off.")
         setMascotMood(KodiMood.WAVE)
     }
 
-    // --- ПОМОЋНЕ ФУНКЦИЈЕ ---
+    // --- HELPER FUNCTIONS ---
+
+    /**
+     * Removes internal IntelliJ artifacts from code.
+     */
+    private fun sanitizeContent(content: String): String {
+        return content
+            .replace("IntellijIdeaRulezzz", "")
+            .replace("IntellijIdeaRulezzz ", "")
+            .replace(Regex("IntellijIdeaRulezzz\\w*"), "")
+    }
 
     fun setMascotMood(mood: KodiMood) {
         mascotLabel.icon = when (mood) {
@@ -238,19 +250,19 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
         mascotLabel.repaint()
     }
 
-    // ✅ БЕЗБЕДНО СКАЛИРАЊЕ (FIXED)
+    // ✅ SAFE ICON SCALING
     private fun safeScaleIcon(icon: Icon, size: Int): Icon {
-        // 1. Направимо празну слику
+        // 1. Create empty image
         val image = BufferedImage(icon.iconWidth, icon.iconHeight, BufferedImage.TYPE_INT_ARGB)
-        // 2. Нацртамо иконицу на њу (ово ради за било који тип иконице)
+        // 2. Draw icon on it (works for any icon type)
         val g = image.createGraphics()
         icon.paintIcon(null, g, 0, 0)
         g.dispose()
 
-        // 3. Скалирамо ту слику
+        // 3. Scale the image
         val newImg = image.getScaledInstance(size, size, Image.SCALE_SMOOTH)
 
-        // 4. Враћамо као ImageIcon
+        // 4. Return as ImageIcon
         return ImageIcon(newImg)
     }
 

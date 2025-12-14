@@ -118,11 +118,25 @@ class SessionRecorderService(private val project: Project) : Disposable {
     }
 
     /**
+     * Removes internal IntelliJ artifacts from code.
+     */
+    private fun sanitizeContent(content: String): String {
+        return content
+            .replace("IntellijIdeaRulezzz", "")
+            .replace("IntellijIdeaRulezzz ", "")
+            .replace(Regex("IntellijIdeaRulezzz\\w*"), "")
+    }
+
+    /**
      * Build a human-readable diff description
      */
     private fun buildDiffDescription(event: DocumentEvent): String {
-        val newFragment = event.newFragment.toString()
-        val oldFragment = event.oldFragment.toString()
+        var newFragment = event.newFragment.toString()
+        var oldFragment = event.oldFragment.toString()
+
+        // Sanitize the content to remove IntelliJ artifacts
+        newFragment = sanitizeContent(newFragment)
+        oldFragment = sanitizeContent(oldFragment)
 
         return when {
             newFragment.isEmpty() && oldFragment.isNotEmpty() -> {
