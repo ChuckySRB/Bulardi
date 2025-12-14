@@ -1,10 +1,9 @@
 package com.github.chuckysrb.kodi.toolwindow.tabs
 
 import com.github.chuckysrb.kodi.features.live.LiveStatsController
-import com.github.chuckysrb.kodi.services.llm.LlmRequest
-import com.github.chuckysrb.kodi.services.llm.OpenAiService
 import com.github.chuckysrb.kodi.toolwindow.store.Store
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.IconLoader
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
 import com.intellij.util.ui.JBUI
@@ -16,6 +15,7 @@ import javax.swing.border.EmptyBorder
 import com.github.chuckysrb.kodi.toolwindow.store.FileHeatEntry
 import com.intellij.util.ui.UIUtil
 import java.awt.*
+import java.awt.image.BufferedImage
 
 class LiveStatsTab(
     project: Project,
@@ -30,6 +30,60 @@ class LiveStatsTab(
     private val lblFocus = JLabel("—")
     private val focusBar = JProgressBar(0, 100).apply { value = 0; isStringPainted = true }
 
+    // --- Mascot state ---
+    private var hasStartedOnce = false
+    private var isRunning = false
+
+    private val kodiIdleIcon = safeScaleIcon(
+        IconLoader.getIcon("/images/Kodi.png", javaClass),
+        64
+    )
+    private val kodiSleepingIcon = safeScaleIcon(
+        IconLoader.getIcon("/images/Kodi_sleeping.png", javaClass),
+        64
+    )
+    private val kodiCodingIcon = safeScaleIcon(
+        IconLoader.getIcon("/images/Kodi_koding.png", javaClass),
+        64
+    )
+
+    private val kodiLabel = JLabel(kodiIdleIcon).apply {
+        toolTipText = "Kodi is waiting. Press Start to begin."
+        isVisible = true
+    }
+
+    private val bottomLeftMascot = JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+        isOpaque = false
+        border = JBUI.Borders.emptyTop(8)
+        isVisible = true
+        add(kodiLabel)
+    }
+
+    private fun showIdleKodi() {
+        kodiLabel.icon = kodiIdleIcon
+        kodiLabel.toolTipText = "Kodi is waiting. Press Start to begin."
+        kodiLabel.isVisible = true
+        bottomLeftMascot.isVisible = true
+    }
+
+    private fun hideKodi() {
+        kodiLabel.isVisible = false
+        bottomLeftMascot.isVisible = false
+    }
+
+    private fun updateKodiForFocus(focusPct: Int) {
+        if (!isRunning) return
+        val sleeping = focusPct < 25
+        kodiLabel.icon = if (sleeping) kodiSleepingIcon else kodiCodingIcon
+        kodiLabel.toolTipText = if (sleeping) {
+            "Focus is under 25% — Kodi is sleeping."
+        } else {
+            "Focus is above 25% — Kodi is coding."
+        }
+        kodiLabel.isVisible = true
+        bottomLeftMascot.isVisible = true
+    }
+
     private val lblEdits = JLabel("—")
     private val lblChars = JLabel("—")
     private val lblLines = JLabel("—")
@@ -43,7 +97,6 @@ class LiveStatsTab(
     }
     val heatmapCard = card("File heatmap", JBScrollPane(heatList))
 
-
     private val aiArea = JBTextArea().apply {
         isEditable = false
         lineWrap = true
@@ -56,29 +109,53 @@ class LiveStatsTab(
         border = JBUI.Borders.empty(8)
 
         // Top buttons
+        val startButton = JButton("Start").apply {
+            addActionListener {
+                controller.start()
+                hasStartedOnce = true
+                isRunning = true
+                updateKodiForFocus(store.get().liveFocusPct)
+            }
+        }
+        val stopButton = JButton("Stop").apply {
+            addActionListener {
+                controller.stop()
+                isRunning = false
+                hideKodi()
+            }
+        }
+
         val buttons = JPanel(FlowLayout(FlowLayout.LEFT)).apply {
-            add(JButton("Start").apply { addActionListener { controller.start() } })
-            add(JButton("Stop").apply { addActionListener { controller.stop() } })
+            add(startButton)
+            add(stopButton)
         }
         add(buttons, BorderLayout.NORTH)
 
         // Cards panel
         val cards = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
-            add(card("Session", grid(
-                "Started" to lblStarted,
-                "Active" to lblActive,
-                "Idle" to lblIdle,
-                "Focus" to lblFocus
-            ), extra = focusBar))
+            add(
+                card(
+                    "Session", grid(
+                        "Started" to lblStarted,
+                        "Active" to lblActive,
+                        "Idle" to lblIdle,
+                        "Focus" to lblFocus
+                    ), extra = focusBar
+                )
+            )
 
             add(Box.createVerticalStrut(8))
 
-            add(card("Activity", grid(
-                "Edits" to lblEdits,
-                "Chars" to lblChars,
-                "Lines" to lblLines,
-            )))
+            add(
+                card(
+                    "Activity", grid(
+                        "Edits" to lblEdits,
+                        "Chars" to lblChars,
+                        "Lines" to lblLines,
+                    )
+                )
+            )
             add(Box.createVerticalStrut(8))
             add(heatmapCard)
         }
@@ -88,11 +165,15 @@ class LiveStatsTab(
         }
 
         add(center, BorderLayout.CENTER)
+
+        // Bottom-left corner content
+        add(bottomLeftMascot, BorderLayout.SOUTH)
     }
 
-
-
     init {
+        // Before Start is pressed for the first time, show Kodi.png
+        showIdleKodi()
+
         store.subscribe { s ->
             SwingUtilities.invokeLater {
                 lblStarted.text = s.liveStarted
@@ -102,6 +183,18 @@ class LiveStatsTab(
                 lblFocus.text = "${s.liveFocusPct}%"
                 focusBar.value = s.liveFocusPct
                 focusBar.string = "${s.liveFocusPct}%"
+
+                // Mascot behavior:
+                // - Before first Start: show idle Kodi.png
+                // - While running: show sleeping (<25%) or coding (>=25%)
+                // - After Stop: hidden (handled by Stop action), but also keep it hidden on updates
+                if (!hasStartedOnce) {
+                    showIdleKodi()
+                } else if (isRunning) {
+                    updateKodiForFocus(s.liveFocusPct)
+                } else {
+                    hideKodi()
+                }
 
                 lblEdits.text = s.liveEdits.toString()
                 lblChars.text = "+${s.liveCharsInserted} / -${s.liveCharsDeleted}"
@@ -171,6 +264,16 @@ class LiveStatsTab(
 
         lblTopFile.text = find("Top file:") ?: "—"
         lblLastFile.text = find("Last file:") ?: "—"
+    }
+
+    private fun safeScaleIcon(icon: Icon, size: Int): Icon {
+        val image = BufferedImage(icon.iconWidth, icon.iconHeight, BufferedImage.TYPE_INT_ARGB)
+        val g = image.createGraphics()
+        icon.paintIcon(null, g, 0, 0)
+        g.dispose()
+
+        val newImg = image.getScaledInstance(size, size, Image.SCALE_SMOOTH)
+        return ImageIcon(newImg)
     }
 
     private inner class HeatmapRenderer : ListCellRenderer<FileHeatEntry> {
