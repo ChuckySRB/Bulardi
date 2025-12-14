@@ -137,7 +137,7 @@ class DashboardTab(private val store: Store, private val openAiService: OpenAiSe
         }
     }
 
-    val summarizeButton = JButton("✨ AI Summarize").apply {
+    val summarizeButton = JButton("✨ Kodi Recap").apply {
         addActionListener {
             animateText("Analyzing your work... 🤖")
             

@@ -22,8 +22,8 @@ class KodiToolWindow(
 //        tabs.addTab("Summary", SummaryTab(project, store, openAi).component)
 //        tabs.addTab("Diff", DiffTab(store).component)
 ////        tabs.addTab("Timeline", TimelineTab(store).component)
-        tabs.addTab("Dashboard", DashboardTab(store, openAi).component)
-        tabs.addTab("Live Stats", LiveStatsTab(project, store).component)
+        tabs.addTab("Kodi's Home", DashboardTab(store, openAi).component)
+        tabs.addTab("Live Stats", LiveStatsTab(project, store, openAi).component)
         tabs.addTab("Settings", SettingsTab(store, apiKeyStore, openAi).component)
         add(tabs, BorderLayout.CENTER)
     }
